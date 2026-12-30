@@ -1,1 +1,146 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akadem AI — Video Studio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#090b11;color:#f5f5f7;font-family:Inter,Arial,sans-serif;min-height:100vh}
+header{height:70px;border-bottom:1px solid #20232e;display:flex;align-items:center;justify-content:space-between;padding:0 6%;position:sticky;top:0;background:#090b11;z-index:5}
+.logo{font-size:23px;font-weight:900;letter-spacing:-1px}
+.logo span{color:#a78bfa}
+.tag{font-size:11px;color:#a78bfa;border:1px solid #4c3980;padding:5px 9px;border-radius:20px}
+main{max-width:1050px;margin:auto;padding:55px 22px}
+.hero{text-align:center;margin-bottom:38px}
+.hero h1{font-size:clamp(34px,7vw,58px);letter-spacing:-2px;margin-bottom:14px}
+.hero h1 span{background:linear-gradient(90deg,#a78bfa,#ec4899);color:transparent;background-clip:text}
+.hero p{color:#999eae;line-height:1.7;font-size:15px}
+.panel{background:#11141e;border:1px solid #272b3a;border-radius:18px;padding:24px;margin-bottom:20px}
+.label{font-size:13px;font-weight:700;margin-bottom:13px;display:block}
+textarea{width:100%;min-height:145px;background:#090c14;border:1px solid #303447;border-radius:12px;padding:17px;color:white;font:15px/1.7 inherit;resize:vertical;outline:none}
+textarea:focus{border-color:#a78bfa}
+textarea::placeholder{color:#666b7b}
+.hint{font-size:11px;color:#85899a;margin-top:9px}
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+select{width:100%;background:#090c14;border:1px solid #303447;border-radius:10px;color:white;padding:13px;font-size:13px;outline:none}
+button{cursor:pointer;border:0;font-weight:750}
+.generate{width:100%;margin-top:25px;padding:17px;border-radius:12px;background:linear-gradient(100deg,#8b5cf6,#d946ef);color:white;font-size:16px}
+.generate:active{transform:scale(.99)}
+.generate:disabled{opacity:.5;cursor:not-allowed}
+.status{margin-top:17px;text-align:center;color:#b7a4ff;font-size:13px;line-height:1.6}
+.preview{margin-top:25px;background:#090c14;border:1px dashed #383b4b;border-radius:14px;min-height:230px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;overflow:hidden}
+.preview video{max-width:100%;max-height:500px;border-radius:10px}
+.placeholder{color:#777e90}
+.placeholder div{font-size:38px;margin-bottom:12px}
+.placeholder p{font-size:13px}
+.samples{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.sample{background:#1b1e2b;border:1px solid #303447;color:#b9b4d6;padding:9px 12px;border-radius:9px;font-size:11px}
+footer{text-align:center;color:#626879;font-size:11px;padding:30px;border-top:1px solid #20232e}
+@media(max-width:600px){main{padding:38px 15px}.panel{padding:17px}.options{grid-template-columns:1fr}.hero h1{letter-spacing:-1px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">AKADEM<span> AI.</span></div>
+  <div class="tag">VIDEO STUDIO</div>
+</header>
+
+<main>
+<section class="hero">
+  <h1>Imagine it.<br><span>Generate it.</span></h1>
+  <p>Turn your imagination into cinematic video.<br>
+  Describe your scene and let AI bring it to life.</p>
+</section>
+
+<section class="panel">
+  <label class="label" for="prompt">Describe your video</label>
+  <textarea id="prompt" maxlength="2000" placeholder="Describe the video you want to create in detail..."></textarea>
+  <div class="hint"><span id="count">0</span>/2000 characters. Detailed prompts produce better direction.</div>
+
+  <div class="samples">
+    <button class="sample" onclick="example('A cinematic 3D character walking through a futuristic neon city at night, rain reflections, dramatic tracking camera, realistic lighting.')">Futuristic city</button>
+    <button class="sample" onclick="example('A beautiful cinematic 3D landscape with mountains, waterfalls, mist and a slow aerial camera movement.')">Fantasy world</button>
+    <button class="sample" onclick="example('A realistic 3D animated sports car driving through a neon-lit tunnel, cinematic camera tracking, reflections and motion blur.')">Sports car</button>
+  </div>
+
+  <div class="options">
+    <div>
+      <label class="label" for="style">Visual style</label>
+      <select id="style">
+        <option value="Cinematic 3D">Cinematic 3D</option>
+        <option value="Realistic 3D">Realistic 3D</option>
+        <option value="3D Anime">3D Anime</option>
+        <option value="Pixar-inspired 3D">Stylized 3D animation</option>
+        <option value="Fantasy 3D">Fantasy 3D</option>
+        <option value="Sci-fi 3D">Sci-fi 3D</option>
+      </select>
+    </div>
+    <div>
+      <label class="label" for="ratio">Aspect ratio</label>
+      <select id="ratio">
+        <option value="9:16">9:16 Portrait</option>
+        <option value="16:9">16:9 Landscape</option>
+        <option value="1:1">1:1 Square</option>
+      </select>
+    </div>
+    <div>
+      <label class="label" for="duration">Duration</label>
+      <select id="duration">
+        <option value="5">5 seconds</option>
+        <option value="10">10 seconds</option>
+        <option value="15">15 seconds</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="generate" id="generate" onclick="generateVideo()">✦ Generate Video</button>
+  <div class="status" id="status">Your creative studio is ready.</div>
+
+  <div class="preview" id="preview">
+    <div class="placeholder">
+      <div>▣</div>
+      <strong>Your video will appear here</strong>
+      <p style="margin-top:8px">Write a prompt to get started.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>AKADEM AI · CREATE WITHOUT LIMITS</footer>
+
+<script>
+const promptBox=document.getElementById("prompt");
+const statusBox=document.getElementById("status");
+const button=document.getElementById("generate");
+
+promptBox.addEventListener("input",()=>{
+ document.getElementById("count").textContent=promptBox.value.length;
+});
+
+function example(text){
+ promptBox.value=text;
+ promptBox.dispatchEvent(new Event("input"));
+}
+
+async function generateVideo(){
+ const prompt=promptBox.value.trim();
+
+ if(!prompt){
+  statusBox.textContent="Please describe the video you want first.";
+  promptBox.focus();
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="Preparing...";
+ statusBox.textContent="The video-generation backend is not connected yet. We are setting it up next.";
+
+ button.disabled=false;
+ button.textContent="✦ Generate Video";
+}
+</script>
+</body>
+</html>
+
